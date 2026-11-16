@@ -82,10 +82,14 @@ uint8_t noise_env_counter = 0;
 float lpf_alpha = 0.f;
 float prev_sampleL = 0.f;
 float prev_sampleR = 0.f;
+float capacitorL = 0.f;
+float capacitorR = 0.f;
+float hpf_charge_factor = 0.f;
 
 void tick_noise_lfsr();
 float lpf_calculate_alpha(float cutoff_freq, float sample_rate);
 float lpf_process_sample(float input, float alpha, float prev_output);
+float hpf_calculate_charge(float cutoff_freq, float sample_rate);
 
 void apu_init()
 {
@@ -222,14 +226,14 @@ void apu_tick(uint8_t clocks)
 				const float wave_sample = TO_FLOAT_SAMPLE(wave_sample_latest);
 				const float noise_sample = TO_FLOAT_SAMPLE(noise_sample_latest);
 
-				if (APU_ENABLE_SQ1_LEFT) sampleL += sq1_sample;
-				if (APU_ENABLE_SQ1_RIGHT) sampleR += sq1_sample;
-				if (APU_ENABLE_SQ2_LEFT) sampleL += sq2_sample;
-				if (APU_ENABLE_SQ2_RIGHT) sampleR += sq2_sample;
-				if (APU_ENABLE_WAVE_LEFT) sampleL += wave_sample;
-				if (APU_ENABLE_WAVE_RIGHT) sampleR += wave_sample;
-				if (APU_ENABLE_NOISE_LEFT) sampleL += noise_sample;
-				if (APU_ENABLE_NOISE_RIGHT) sampleR += noise_sample;
+				if (APU_ENABLE_SQ1_LEFT && SQ1_DAC_POWER) sampleL += sq1_sample;
+				if (APU_ENABLE_SQ1_RIGHT && SQ1_DAC_POWER) sampleR += sq1_sample;
+				if (APU_ENABLE_SQ2_LEFT && SQ2_DAC_POWER) sampleL += sq2_sample;
+				if (APU_ENABLE_SQ2_RIGHT && SQ2_DAC_POWER) sampleR += sq2_sample;
+				if (APU_ENABLE_WAVE_LEFT && WAVE_DAC_POWER) sampleL += wave_sample;
+				if (APU_ENABLE_WAVE_RIGHT && WAVE_DAC_POWER) sampleR += wave_sample;
+				if (APU_ENABLE_NOISE_LEFT && NOISE_DAC_POWER) sampleL += noise_sample;
+				if (APU_ENABLE_NOISE_RIGHT && NOISE_DAC_POWER) sampleR += noise_sample;
 
 				const float volL = (float)APU_VOLUME_LEFT / 7.f;
 				const float volR = (float)APU_VOLUME_RIGHT / 7.f;
@@ -500,7 +504,7 @@ void apu_write(uint16_t addr, uint8_t value)
 		audio_registers->nr1[2] = value;
 		sq1_env_volume = SQ1_ENV_VOLUME;
 		sq1_env_counter = SQ1_ENV_PERIOD > 0 ? SQ1_ENV_PERIOD : 8;
-		if (SQ1_ENV_VOLUME == 0)
+		if (!SQ1_DAC_POWER)
 		{
 			SET_APU_STATUS_SQ1(0);
 		}
@@ -572,7 +576,7 @@ void apu_write(uint16_t addr, uint8_t value)
 		audio_registers->nr2[2] = value;
 		sq2_env_volume = SQ2_ENV_VOLUME;
 		sq2_env_counter = SQ2_ENV_PERIOD > 0 ? SQ2_ENV_PERIOD : 8;
-		if (SQ2_ENV_VOLUME == 0)
+		if (!SQ2_DAC_POWER)
 		{
 			SET_APU_STATUS_SQ2(0);
 		}
@@ -685,7 +689,7 @@ void apu_write(uint16_t addr, uint8_t value)
 		audio_registers->nr4[2] = value;
 		noise_env_volume = NOISE_ENV_VOLUME;
 		noise_env_counter = NOISE_ENV_PERIOD;
-		if (NOISE_ENV_VOLUME == 0)
+		if (!NOISE_DAC_POWER)
 		{
 			SET_APU_STATUS_NOISE(0);
 		}
@@ -766,6 +770,11 @@ float lpf_process_sample(float input, float alpha, float prev_output)
 {
 	const float output = prev_output + alpha * (input - prev_output);
 	return output;
+}
+
+float hpf_calculate_charge(float cutoff_freq, float sample_rate)
+{
+	
 }
 
 #if CORE_RENDER_APU_DEBUG

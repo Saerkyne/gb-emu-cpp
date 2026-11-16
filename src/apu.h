@@ -27,7 +27,7 @@
 #define SET_APU_STATUS_WAVE(value) audio_registers->nr5[2] = ((audio_registers->nr5[2] & 0b11111011) | ((value) << 2))
 #define SET_APU_STATUS_NOISE(value) audio_registers->nr5[2] = ((audio_registers->nr5[2] & 0b11110111) | ((value) << 3))
 
-#define SQ1_DAC_POWER ((audio_registers->nr1[2] >> 4) > 0)
+#define SQ1_DAC_POWER ((audio_registers->nr1[2] & 0b11111000) != 0)
 #define SQ1_SWEEP_PERIOD ((audio_registers->nr1[0] & 0b01110000) >> 4)
 #define SQ1_SWEEP_NEGATE ((audio_registers->nr1[0] & 0b00001000) >> 3)
 #define SQ1_SWEEP_SHIFT (audio_registers->nr1[0] & 0b00000111)
@@ -44,6 +44,7 @@
 #define SET_SQ1_TRIGGER(value) audio_registers->nr1[4] = ((audio_registers->nr1[4] & ~(1 << 7)) | (value << 7))
 #define SET_SQ1_LENGTH_LOAD(value) audio_registers->nr1[1] = ((audio_registers->nr1[1] & 0b11000000) | value)
 
+#define SQ2_DAC_POWER ((audio_registers->nr2[2] & 0b11111000) != 0)
 #define SQ2_DUTY ((audio_registers->nr2[0] & 0b11000000) >> 6)
 #define SQ2_LENGTH_LOAD ((audio_registers->nr2[1] & 0b00111111))
 #define SQ2_ENV_VOLUME (audio_registers->nr2[2] >> 4)
@@ -68,6 +69,7 @@
 #define SET_WAVE_TRIGGER(value) audio_registers->nr3[4] = ((audio_registers->nr3[4] & ~(1 << 7)) | (value << 7))
 #define SET_WAVE_LENGTH_LOAD(value) audio_registers->nr3[1] = value
 
+#define NOISE_DAC_POWER ((audio_registers->nr4[2] & 0b11111000) != 0)
 #define NOISE_LENGTH_LOAD (audio_registers->nr4[1] & 0b00111111)
 #define NOISE_ENV_VOLUME (audio_registers->nr4[2] >> 4)
 #define NOISE_ENV_ADD ((audio_registers->nr4[2] & 0b00001000) >> 3)
